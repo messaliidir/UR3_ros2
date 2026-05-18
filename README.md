@@ -2,6 +2,8 @@
 
 This repository is a ROS 2 Humble workspace for Universal Robots UR3/UR3e development. It contains the Universal Robots ROS 2 driver, robot descriptions, Gazebo simulation support, ros2_control, ros2_controllers, and related control/message packages.
 
+It also includes a ROS 2 service driver for commanding a Robotiq Hand-E gripper connected through the Universal Robots controller box.
+
 ## Workspace Layout
 
 ```text
@@ -66,3 +68,7 @@ ros2 launch ur_moveit_config ur_moveit.launch.py
 ```
 
 Check the upstream package READMEs in `src/` for required launch arguments such as robot type, robot IP, calibration, and simulation mode.
+
+## Robotiq Hand-E
+
+The workspace includes `ros2_robotiqgripper`, which exposes simple `OPEN` and `CLOSE` commands through a ROS 2 service. See `docs/robotiq-hande-control.md` for the exact commands and setup notes.

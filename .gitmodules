@@ -42,3 +42,6 @@
 	path = src/ur_msgs
 	url = https://github.com/ros-industrial/ur_msgs.git
 	branch = humble-devel
+[submodule "src/ros2_RobotiqGripper"]
+	path = src/ros2_RobotiqGripper
+	url = https://github.com/IFRA-Cranfield/ros2_RobotiqGripper.git

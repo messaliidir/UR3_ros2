@@ -39,6 +39,10 @@ repositories:
     type: git
     url: https://github.com/ros-controls/ros2_controllers
     version: d29a70222284da30e7c9b7c65b125a3d9cf7b4ee
+  src/ros2_RobotiqGripper:
+    type: git
+    url: https://github.com/IFRA-Cranfield/ros2_RobotiqGripper.git
+    version: 6ccf39ee61091969fc7842c80bdff212668a27b8
   src/ur_msgs:
     type: git
     url: https://github.com/ros-industrial/ur_msgs.git

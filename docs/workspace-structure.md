@@ -24,6 +24,7 @@ The `src/` directory contains upstream repositories checked out at known commits
 | `src/realtime_tools` | `humble` | Realtime-safe ROS helper tools |
 | `src/ros2_control` | `humble` | ROS 2 control framework |
 | `src/ros2_controllers` | `humble` | Standard controller implementations |
+| `src/ros2_RobotiqGripper` | `humble` | ROS 2 service driver for Robotiq Hand-E open/close commands through the UR controller box |
 | `src/ur_msgs` | `humble-devel` | Universal Robots message definitions |
 
 ## Generated Directories
