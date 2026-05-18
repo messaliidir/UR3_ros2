@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UR3e + Robotiq Hand-E ROS 2 Operation Guide</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #17202a;
+      --muted: #5f6b7a;
+      --line: #d8dee8;
+      --accent: #0b6bcb;
+      --accent-dark: #084f96;
+      --ok: #126b3a;
+      --warn: #9a5b00;
+      --code-bg: #101827;
+      --code-text: #e8edf7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    header {
+      background: #152238;
+      color: #fff;
+      padding: 32px 24px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header .wrap,
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    header p {
+      margin: 0;
+      color: #d8e2f1;
+      max-width: 820px;
+    }
+
+    main {
+      padding: 24px;
+    }
+
+    nav {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 16px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    nav a {
+      display: inline-block;
+      margin: 4px 14px 4px 0;
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 22px;
+      margin: 18px 0;
+      border-radius: 8px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 8px 0 12px;
+    }
+
+    ul,
+    ol {
+      padding-left: 22px;
+    }
+
+    li {
+      margin: 6px 0;
+    }
+
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.95em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 10px 0 16px;
+      border: 1px solid #25314a;
+    }
+
+    pre code {
+      color: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .note,
+    .warning,
+    .success {
+      border-left: 5px solid var(--accent);
+      background: #eef6ff;
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 4px;
+    }
+
+    .warning {
+      border-left-color: var(--warn);
+      background: #fff7e8;
+    }
+
+    .success {
+      border-left-color: var(--ok);
+      background: #ecf8f1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      padding: 12px;
+      border-radius: 6px;
+      background: #fbfcfe;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      overflow-x: auto;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #edf2f8;
+    }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 24px 34px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>UR3e + Robotiq Hand-E ROS 2 Operation Guide</h1>
+      <p>
+        Practical guide for starting the UR3e robot driver, starting the Robotiq gripper service,
+        moving the robot, and opening or closing the gripper from ROS 2 Humble.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="Page sections">
+      <a href="#system">System</a>
+      <a href="#adjustments">Adjustments</a>
+      <a href="#startup">Startup</a>
+      <a href="#gripper">Gripper</a>
+      <a href="#motion">Motion</a>
+      <a href="#combined">Combined Use</a>
+      <a href="#checks">Checks</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+    </nav>
+
+    <section id="system">
+      <h2>1. System Summary</h2>
+      <div class="grid">
+        <div class="mini">
+          <strong>Robot</strong>
+          <p>Universal Robots UR3e, e-Series.</p>
+        </div>
+        <div class="mini">
+          <strong>Robot IP</strong>
+          <p><code>192.168.0.5</code></p>
+        </div>
+        <div class="mini">
+          <strong>PolyScope</strong>
+          <p>Version <code>5.0</code>. This is older than the official requirement of the current UR client library.</p>
+        </div>
+        <div class="mini">
+          <strong>ROS</strong>
+          <p>ROS 2 Humble workspace at <code>/home/idir/workspaces/UR3_ros2</code>.</p>
+        </div>
+        <div class="mini">
+          <strong>Calibration file</strong>
+          <p><code>/home/idir/my_ur3e_calibration.yaml</code></p>
+        </div>
+        <div class="mini">
+          <strong>Gripper</strong>
+          <p>Robotiq Hand-E controlled through <code>/Robotiq_Gripper</code>.</p>
+        </div>
+      </div>
+
+      <div class="warning">
+        <strong>Safety:</strong> before moving the robot, make sure the area is clear, the robot is powered on,
+        brakes are released, and the emergency stop is reachable.
+      </div>
+    </section>
+
+    <section id="adjustments">
+      <h2>2. Adjustments Made for This Setup</h2>
+      <p>
+        The robot uses PolyScope 5.0. The current UR ROS 2 driver normally expects a newer PolyScope version.
+        To keep PolyScope 5.0, these local compatibility adjustments were made.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Adjustment</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>src/Universal_Robots_Client_Library/resources/external_control.urscript</code></td>
+            <td>Added helper functions for 6-element list math and replaced expressions like <code>list * float</code>.</td>
+            <td>PolyScope 5.0 can fail with <code>Unsupported operand type for *: List or Float</code>.</td>
+          </tr>
+          <tr>
+            <td><code>src/Universal_Robots_ROS2_Driver/ur_robot_driver/resources/rtde_output_recipe.txt</code></td>
+            <td>Removed <code>tcp_offset</code> from the RTDE output recipe.</td>
+            <td><code>tcp_offset</code> is not available on this old PolyScope version.</td>
+          </tr>
+          <tr>
+            <td><code>src/Universal_Robots_ROS2_Driver/ur_robot_driver/src/hardware_interface.cpp</code></td>
+            <td>Removed the matching <code>tcp_offset</code> read.</td>
+            <td>The driver must not read a field that is not requested from RTDE.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Rebuild After Editing Driver Files</h3>
+      <p>Run this after changing driver or client-library source files:</p>
+      <pre><code>cd /home/idir/workspaces/UR3_ros2
+source /opt/ros/humble/setup.bash
+colcon build --packages-select ur_client_library ur_robot_driver</code></pre>
+
+      <div class="note">
+        Always source the workspace after building:
+        <code>source /home/idir/workspaces/UR3_ros2/install/setup.bash</code>
+      </div>
+    </section>
+
+    <section id="startup">
+      <h2>3. Start Robot and Gripper Together</h2>
+      <p>
+        Use this command in terminal 1. It starts the UR robot driver in the background and then starts
+        the Robotiq gripper service in the same terminal.
+      </p>
+
+      <pre><code>source /opt/ros/humble/setup.bash
+source /home/idir/workspaces/UR3_ros2/install/setup.bash
+
+ros2 launch ur_robot_driver ur_control.launch.py \
+  ur_type:=ur3e \
+  robot_ip:=192.168.0.5 \
+  kinematics_params_file:="${HOME}/my_ur3e_calibration.yaml" \
+  launch_rviz:=false \
+  headless_mode:=true &amp;
+
+ros2 run ros2_robotiqgripper server.py --ros-args -p IPAddress:=192.168.0.5</code></pre>
+
+      <p>Keep this terminal open. The robot driver and gripper server must stay running.</p>
+
+      <div class="success">
+        If startup is correct, the robot can accept trajectory goals and the service
+        <code>/Robotiq_Gripper</code> should be available.
+      </div>
+    </section>
+
+    <section id="gripper">
+      <h2>4. Open and Close the Gripper</h2>
+      <p>Use terminal 2 for commands. First source ROS and the workspace:</p>
+
+      <pre><code>source /opt/ros/humble/setup.bash
+source /home/idir/workspaces/UR3_ros2/install/setup.bash</code></pre>
+
+      <h3>Close</h3>
+      <pre><code>ros2 service call /Robotiq_Gripper ros2_robotiqgripper/srv/RobotiqGripper "{action: 'CLOSE'}"</code></pre>
+
+      <h3>Open</h3>
+      <pre><code>ros2 service call /Robotiq_Gripper ros2_robotiqgripper/srv/RobotiqGripper "{action: 'OPEN'}"</code></pre>
+
+      <h3>Check the Service Exists</h3>
+      <pre><code>ros2 service list | grep Robotiq</code></pre>
+
+      <p>Expected service:</p>
+      <pre><code>/Robotiq_Gripper</code></pre>
+    </section>
+
+    <section id="motion">
+      <h2>5. Move the Robot</h2>
+      <p>
+        This sends a safe, slow joint-space command to the active scaled trajectory controller.
+        Check the workspace around the robot before executing.
+      </p>
+
+      <pre><code>ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [0.0, -1.57, 0.0, -1.57, 0.0, 0.0], time_from_start: {sec: 5, nanosec: 0}}]}}"</code></pre>
+
+      <h3>Second Example Position</h3>
+      <pre><code>ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [0.2, -1.4, 0.2, -1.57, 0.0, 0.0], time_from_start: {sec: 5, nanosec: 0}}]}}"</code></pre>
+    </section>
+
+    <section id="combined">
+      <h2>6. Combined Robot + Gripper Commands</h2>
+
+      <h3>Close Gripper, Then Move Robot</h3>
+      <pre><code>ros2 service call /Robotiq_Gripper ros2_robotiqgripper/srv/RobotiqGripper "{action: 'CLOSE'}"
+
+ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [0.0, -1.57, 0.0, -1.57, 0.0, 0.0], time_from_start: {sec: 5, nanosec: 0}}]}}"</code></pre>
+
+      <h3>Move Robot, Then Open Gripper</h3>
+      <pre><code>ros2 action send_goal /scaled_joint_trajectory_controller/follow_joint_trajectory \
+  control_msgs/action/FollowJointTrajectory \
+  "{trajectory: {joint_names: [shoulder_pan_joint, shoulder_lift_joint, elbow_joint, wrist_1_joint, wrist_2_joint, wrist_3_joint], points: [{positions: [0.2, -1.4, 0.2, -1.57, 0.0, 0.0], time_from_start: {sec: 5, nanosec: 0}}]}}"
+
+ros2 service call /Robotiq_Gripper ros2_robotiqgripper/srv/RobotiqGripper "{action: 'OPEN'}"</code></pre>
+
+      <h3>One Terminal: Start Everything and Test Close</h3>
+      <pre><code>source /opt/ros/humble/setup.bash
+source /home/idir/workspaces/UR3_ros2/install/setup.bash
+
+ros2 launch ur_robot_driver ur_control.launch.py \
+  ur_type:=ur3e \
+  robot_ip:=192.168.0.5 \
+  kinematics_params_file:="${HOME}/my_ur3e_calibration.yaml" \
+  launch_rviz:=false \
+  headless_mode:=true &amp;
+
+sleep 8
+
+ros2 run ros2_robotiqgripper server.py --ros-args -p IPAddress:=192.168.0.5 &amp;
+
+sleep 3
+
+ros2 service call /Robotiq_Gripper ros2_robotiqgripper/srv/RobotiqGripper "{action: 'CLOSE'}"</code></pre>
+    </section>
+
+    <section id="checks">
+      <h2>7. Useful Checks</h2>
+
+      <h3>List Controllers</h3>
+      <pre><code>ros2 control list_controllers</code></pre>
+      <p>Important active controllers should include:</p>
+      <ul>
+        <li><code>scaled_joint_trajectory_controller</code>: active</li>
+        <li><code>joint_state_broadcaster</code>: active</li>
+        <li><code>io_and_status_controller</code>: active</li>
+      </ul>
+
+      <h3>List Gripper Service</h3>
+      <pre><code>ros2 service list | grep Robotiq</code></pre>
+
+      <h3>Check Robot Software Version Through ROS</h3>
+      <pre><code>ros2 service call /ur_configuration_controller/get_robot_software_version ur_msgs/srv/GetRobotSoftwareVersion "{}"</code></pre>
+
+      <h3>Check Robot Program Running</h3>
+      <pre><code>ros2 topic echo /io_and_status_controller/robot_program_running</code></pre>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>8. Troubleshooting</h2>
+
+      <h3>Robot panel says unsupported operand type for List or Float</h3>
+      <p>
+        This means the patched <code>external_control.urscript</code> is probably not being used.
+        Rebuild and source again:
+      </p>
+      <pre><code>cd /home/idir/workspaces/UR3_ros2
+source /opt/ros/humble/setup.bash
+colcon build --packages-select ur_client_library ur_robot_driver
+source /home/idir/workspaces/UR3_ros2/install/setup.bash</code></pre>
+
+      <h3><code>/Robotiq_Gripper</code> service not found</h3>
+      <p>Start the gripper server:</p>
+      <pre><code>source /opt/ros/humble/setup.bash
+source /home/idir/workspaces/UR3_ros2/install/setup.bash
+ros2 run ros2_robotiqgripper server.py --ros-args -p IPAddress:=192.168.0.5</code></pre>
+
+      <h3>Robot does not move</h3>
+      <ul>
+        <li>Check that the UR driver terminal is still running.</li>
+        <li>Check that the robot is in remote mode and brakes are released.</li>
+        <li>Run <code>ros2 control list_controllers</code> and verify <code>scaled_joint_trajectory_controller</code> is active.</li>
+        <li>Check the pendant for protective stop, program pause, or safety popup.</li>
+      </ul>
+
+      <h3>Gripper does not move</h3>
+      <ul>
+        <li>Check that the Robotiq server terminal is still running.</li>
+        <li>Check that the IP address is <code>192.168.0.5</code>.</li>
+        <li>Check the gripper is installed and activated in the robot installation/program.</li>
+        <li>Retry <code>OPEN</code> and <code>CLOSE</code> after restarting the gripper server.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    File: <code>/home/idir/workspaces/UR3_ros2/docs/ur3e-robotiq-operation-guide.html</code>.
+    Keep this file with the workspace so the next student can reproduce the setup.
+  </footer>
+</body>
+</html>

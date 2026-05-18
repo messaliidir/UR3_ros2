@@ -1,0 +1,63 @@
+From e360740856338bab96bb396ae024f898792d4544 Mon Sep 17 00:00:00 2001
+From: messaliidir <messaliidir@gmail.com>
+Date: Mon, 18 May 2026 18:09:06 +0200
+Subject: [PATCH] Prepare Robotiq gripper before open close commands
+
+---
+ python/server.py | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/python/server.py b/python/server.py
+index cdd83f1..40be243 100755
+--- a/python/server.py
++++ b/python/server.py
+@@ -72,6 +72,24 @@ class serviceServer(Node):
+ 
+         self.ip = IP
+ 
++    def PrepareGripper(self, SCKT):
++
++        SCKT.sendall(b'GET ACT\n')
++        data = SCKT.recv(2**10)
++        GripperAct_STR = int(re.search(r'\d+', str(data)).group())
++
++        if GripperAct_STR == 0:
++            SCKT.sendall(b'SET ACT 1\n')
++            ignore = SCKT.recv(2**10)
++            time.sleep(1.0)
++
++        SCKT.sendall(b'SET GTO 1\n')
++        ignore = SCKT.recv(2**10)
++        SCKT.sendall(b'SET SPE 255\n')
++        ignore = SCKT.recv(2**10)
++        SCKT.sendall(b'SET FOR 150\n')
++        ignore = SCKT.recv(2**10)
++
+     def ExecuteService(self, request, response):
+ 
+         # INITIALISE RESPONSE:
+@@ -101,6 +119,7 @@ class serviceServer(Node):
+ 
+         if request.action == "CLOSE":
+             
++            self.PrepareGripper(SCKT)
+             SCKT.sendall(b'SET POS 255\n')
+             ignore = SCKT.recv(2**10)
+             time.sleep(1.0)
+@@ -118,6 +137,7 @@ class serviceServer(Node):
+ 
+         elif request.action == "OPEN":
+             
++            self.PrepareGripper(SCKT)
+             SCKT.sendall(b'SET POS 0\n')
+             ignore = SCKT.recv(2**10)
+             time.sleep(1.0)
+@@ -163,5 +183,3 @@ def main(args=None):
+ 
+ if __name__ == '__main__':
+     main()
+-
+-
+-- 
+2.34.1
+

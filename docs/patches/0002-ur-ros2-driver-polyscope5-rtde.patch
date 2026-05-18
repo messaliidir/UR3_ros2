@@ -1,0 +1,35 @@
+From ce69e8075b7d32efec6a0892788a72a4c6377dc8 Mon Sep 17 00:00:00 2001
+From: messaliidir <messaliidir@gmail.com>
+Date: Mon, 18 May 2026 18:09:07 +0200
+Subject: [PATCH] Support UR3e PolyScope 5.0 RTDE recipe
+
+---
+ ur_robot_driver/resources/rtde_output_recipe.txt | 1 -
+ ur_robot_driver/src/hardware_interface.cpp       | 2 --
+ 2 files changed, 3 deletions(-)
+
+diff --git a/ur_robot_driver/resources/rtde_output_recipe.txt b/ur_robot_driver/resources/rtde_output_recipe.txt
+index c52197c..0a773f7 100644
+--- a/ur_robot_driver/resources/rtde_output_recipe.txt
++++ b/ur_robot_driver/resources/rtde_output_recipe.txt
+@@ -26,4 +26,3 @@ safety_mode
+ robot_status_bits
+ safety_status_bits
+ actual_current
+-tcp_offset
+diff --git a/ur_robot_driver/src/hardware_interface.cpp b/ur_robot_driver/src/hardware_interface.cpp
+index f32acb9..a24b9fd 100644
+--- a/ur_robot_driver/src/hardware_interface.cpp
++++ b/ur_robot_driver/src/hardware_interface.cpp
+@@ -812,8 +812,6 @@ hardware_interface::return_type URPositionHardwareInterface::read(const rclcpp::
+     readBitsetData<uint64_t>(data_package_buffer_, "actual_digital_output_bits", actual_dig_out_bits_);
+     readBitsetData<uint32_t>(data_package_buffer_, "analog_io_types", analog_io_types_);
+     readBitsetData<uint32_t>(data_package_buffer_, "tool_analog_input_types", tool_analog_input_types_);
+-    readData(data_package_buffer_, "tcp_offset", tcp_offset_);
+-
+     // required transforms
+     extractToolPose();
+     transformForceTorque();
+-- 
+2.34.1
+
